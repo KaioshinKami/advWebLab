@@ -1,0 +1,63 @@
+{
+  "integration": {
+    "checks": 396,
+    "failed": 0
+  },
+  "clean_database": true,
+  "production_and_live_failure_checks": 17,
+  "database_failure": [
+    {
+      "name": "Database down /health",
+      "passed": true,
+      "status": 503
+    },
+    {
+      "name": "Database down /courses",
+      "passed": true,
+      "status": 503
+    },
+    {
+      "name": "Database recovery",
+      "passed": true,
+      "status": 200
+    }
+  ],
+  "persistence": {
+    "before": {
+      "courses": 12,
+      "lessons": 9,
+      "likes": 78,
+      "enrolled": 4,
+      "videos": 9
+    },
+    "after": {
+      "courses": 12,
+      "lessons": 9,
+      "likes": 78,
+      "enrolled": 4,
+      "videos": 9
+    },
+    "passed": true
+  },
+  "video_proxy": {
+    "bff_stream_11_mib": true,
+    "aborted_replacement_preserves_video": true
+  },
+  "lighthouse_accessibility": {
+    "courses": 100,
+    "course": 100,
+    "login": 100
+  },
+  "npm_audit_production": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 0,
+    "critical": 0,
+    "total": 0
+  },
+  "gitleaks_existing_history": {
+    "commits": 17,
+    "leaks": 0
+  }
+}

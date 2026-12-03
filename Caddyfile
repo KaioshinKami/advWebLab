@@ -1,0 +1,11 @@
+{$PUBLIC_APP_HOST} {
+    reverse_proxy web:3000 {
+        flush_interval -1
+    }
+}
+{$PUBLIC_API_HOST} {
+    header Strict-Transport-Security "max-age=31536000; includeSubDomains"
+    reverse_proxy api:8000 {
+        flush_interval -1
+    }
+}
