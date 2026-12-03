@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { request } from "@/lib/client";
+import { request, RequestError } from "@/lib/client";
+import FieldError from "@/components/FieldError";
 type Hit = { courseId: string; title: string; score: number };
 export default function Assistant() {
   const [pending, setPending] = useState(""),
@@ -14,9 +15,14 @@ export default function Assistant() {
       null,
     ),
     [mode, setMode] = useState("");
+  const [problem, setProblem] = useState<{
+    kind: string;
+    error: RequestError;
+  } | null>(null);
   async function run(kind: string, form: FormData) {
     setPending(kind);
     setError("");
+    setProblem(null);
     const value = String(form.get("text"));
     try {
       if (kind === "search")
@@ -35,6 +41,7 @@ export default function Assistant() {
         setAnswer(await request("ai/ask", "POST", { question: value }));
     } catch (e) {
       setError((e as Error).message);
+      if (e instanceof RequestError) setProblem({ kind, error: e });
     } finally {
       setPending("");
     }
@@ -69,6 +76,16 @@ export default function Assistant() {
                 maxLength={kind === "search" ? 200 : 500}
                 placeholder={placeholder}
                 required
+              />
+              <FieldError
+                problem={problem?.kind === kind ? problem.error : null}
+                field={
+                  kind === "search"
+                    ? "q"
+                    : kind === "recommend"
+                      ? "interests"
+                      : "question"
+                }
               />
             </label>
             <button className="button" disabled={!!pending}>

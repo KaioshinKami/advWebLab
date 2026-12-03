@@ -53,3 +53,5 @@
 | Live AI | Для демонстрации успешного платного вызова нужен действующий серверный ключ владельца; локальная защита работает вmock |
 
 Рабочая копия: `course-catalog-team`, origin — существующий `KaioshinKami/advWebLab`, ветка `feat/final-project`. Исходные папки лабораторных `advWebLab` и `coursre-catalog-api` сохранены отдельно с их прежними незакоммиченными изменениями.
+
+Реальный PR: https://github.com/KaioshinKami/advWebLab/pull/1. Успешный полный GitHub-прогон базовой финальной реализации: https://github.com/KaioshinKami/advWebLab/actions/runs/47181140265. Актуальную проверку последнего коммита смотрите в Checks этого PR; после ревью и merge нужно отдельно подтвердить зелёный main.
