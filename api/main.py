@@ -5,6 +5,7 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, FastAPI, Query, Request, Response, WebSocket
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy import func, select, text
 
@@ -210,12 +211,52 @@ def remove_lesson(lesson_id: int, db: SessionDep, user: AdminUser):
     services.delete_lesson(db, lesson_id)
 
 
-@private.put("/lessons/{lesson_id}/video", response_model=dict, summary="Загрузить MP4/WebM потоком (admin)")
+@private.put(
+    "/lessons/{lesson_id}/video",
+    response_model=dict,
+    summary="Загрузить MP4/WebM потоком (admin)",
+    openapi_extra={
+        "requestBody": {
+            "required": True,
+            "content": {
+                kind: {"schema": {"type": "string", "format": "binary"}} for kind in ("video/mp4", "video/webm")
+            },
+        }
+    },
+)
 async def upload_video(lesson_id: int, request: Request, db: SessionDep, user: AdminUser):
     return await videos.upload(request, db, user, lesson_id)
 
 
-@private.get("/lessons/{lesson_id}/video", summary="Видео доступного урока с HTTP Range")
+@private.get(
+    "/lessons/{lesson_id}/video",
+    response_class=StreamingResponse,
+    summary="Видео доступного урока с HTTP Range",
+    responses={
+        status: {
+            "description": "Полный файл" if status == 200 else "Запрошенный диапазон байтов",
+            "content": {
+                kind: {"schema": {"type": "string", "format": "binary"}} for kind in ("video/mp4", "video/webm")
+            },
+            "headers": {
+                "Accept-Ranges": {"schema": {"type": "string"}},
+                "Content-Range": {"schema": {"type": "string"}},
+            },
+        }
+        for status in (200, 206)
+    },
+    openapi_extra={
+        "parameters": [
+            {
+                "name": "Range",
+                "in": "header",
+                "required": False,
+                "description": "Например bytes=0-99, bytes=100- или bytes=-50",
+                "schema": {"type": "string"},
+            }
+        ]
+    },
+)
 def video(lesson_id: int, request: Request, db: SessionDep, user: CurrentUser):
     return videos.download(db, user, lesson_id, request.headers.get("range"))
 
