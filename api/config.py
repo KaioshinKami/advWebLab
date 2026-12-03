@@ -11,12 +11,17 @@ class Settings(BaseSettings):
     @model_validator(mode="before")
     @classmethod
     def development_runtime_key(cls, values):
-        # Bootstrap creates this random key; CLI tools in the same development
-        # container must use it too. Production never falls back to this file.
-        path = Path("/data/secrets/jwt-key")
-        if values.get("env", "development") == "development" and not values.get("secret_key") and path.is_file():
+        # A missing or empty mandatory variable must fail (DEP-04). Only the
+        # explicit development mode uses the persistent key created by bootstrap.
+        if values.get("secret_key") == "generate":
+            if values.get("env", "development") != "development":
+                raise ValueError("Production requires an explicit SECRET_KEY of at least 32 characters")
+            path = Path("/data/secrets/jwt-key")
+            if not path.is_file():
+                raise ValueError("Run development bootstrap first or set a real SECRET_KEY of at least 32 characters")
             values["secret_key"] = path.read_text().strip()
         return values
+
     database_url: str
     secret_key: str = Field(min_length=32)
     access_token_minutes: int = Field(default=15, ge=1, le=15)

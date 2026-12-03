@@ -7,7 +7,7 @@ import subprocess
 import sys
 
 
-if not os.environ.get("SECRET_KEY") and os.environ.get("ENV", "development") == "development":
+if os.environ.get("SECRET_KEY") == "generate" and os.environ.get("ENV", "development") == "development":
     key_path = Path("/data/secrets/jwt-key")
     if not key_path.exists():
         key_path.write_text(secrets.token_hex(32))

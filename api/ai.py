@@ -133,6 +133,7 @@ def reindex(db):
         if (
             emb is None
             or emb.model != embedding_model()
+            or len(emb.embedding) != settings.embedding_dimensions
             or emb.content_hash != hashlib.sha256(content.encode()).hexdigest()
         ):
             update_embedding(db, course)
@@ -267,13 +268,9 @@ def ask(db, question):
             {key: getattr(c, key) for key in ("id", "title", "description", "credits", "level")} for c in courses
         ]
 
-        def validate(result):
-            if len(set(result.sources)) != len(result.sources) or not set(result.sources) <= {
-                h["courseId"] for h in hits
-            }:
-                raise ValueError("Invalid source IDs")
-
-        result = model_response(Answer, "catalog.md", {"question": question, "courses": context}, validate)
+        result = model_response(Answer, "catalog.md", {"question": question, "courses": context})
         answer = result.answer
+        # AI-07: discard invented source IDs. Retrieval hits remain the authority;
+        # model sources cannot add courses or duplicate them in the response.
         hits = [h for h in hits if h["courseId"] in result.sources]
     return {"answer": answer, "sources": hits}

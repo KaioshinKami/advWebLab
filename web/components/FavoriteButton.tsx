@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { request } from "@/lib/client";
 export default function FavoriteButton({
   courseId,
@@ -8,6 +9,7 @@ export default function FavoriteButton({
   courseId: string;
   initial?: boolean;
 }) {
+  const router = useRouter();
   const [favorite, setFavorite] = useState(initial),
     [pending, setPending] = useState(false),
     [error, setError] = useState("");
@@ -20,6 +22,7 @@ export default function FavoriteButton({
         favorite ? "DELETE" : "PUT",
       );
       setFavorite(!favorite);
+      router.refresh();
     } catch (e) {
       setError((e as Error).message);
     } finally {

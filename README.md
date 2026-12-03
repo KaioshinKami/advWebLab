@@ -16,7 +16,7 @@ docker compose ps
 
 Сайт: <http://localhost:3000>, API: <http://localhost:8000>, Swagger (development): <http://localhost:8000/docs>. В текущей рабочей копии `.env` использует **3001 / 8002**, чтобы не мешать лабораторным: <http://localhost:3001>, <http://localhost:8002/docs>. При смене портов одновременно меняйте `WEB_PORT`, `API_PORT`, `FRONTEND_ORIGIN`, `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_WS_URL`, затем пересоберите web.
 
-API при старте применяет Alembic и один раз создаёт демо-данные. PostgreSQL и видео хранятся в именованных томах. `docker compose down` сохраняет их; **`down -v` удаляет данные**. В development случайный JWT-ключ создаётся в отдельном постоянном томе. В production ключ обязателен в окружении.
+API при старте применяет Alembic и один раз создаёт демо-данные. PostgreSQL и видео хранятся в именованных томах. `docker compose down` сохраняет их; **`down -v` удаляет данные**. В development явное `SECRET_KEY=generate` создаёт случайный JWT-ключ в отдельном постоянном томе. Пустое или отсутствующее значение завершает запуск с ошибкой. В production нужен собственный ключ32+символа; режим generate запрещён.
 
 ## Локальные аккаунты
 
