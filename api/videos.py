@@ -70,7 +70,7 @@ def download(db, user, lesson_id, range_header):
     headers = {"Accept-Ranges": "bytes", "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff"}
     start, end, status = 0, size - 1, 200
     if range_header:
-        match = re.fullmatch(r"bytes=(\d*)-(\d*)", range_header)
+        match = re.fullmatch(r"bytes=([0-9]*)-([0-9]*)", range_header, flags=re.ASCII | re.IGNORECASE)
         try:
             if match is None or not any(match.groups()):
                 raise ValueError
