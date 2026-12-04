@@ -311,7 +311,12 @@ class Checks:
             "Video private and nosniff",
             "private" in full.headers.get("cache-control", "") and full.headers.get("x-content-type-options") == "nosniff",
         )
-        for header, expected_bytes in (("bytes=0-99", VIDEO[:100]), ("bytes=100-", VIDEO[100:]), ("bytes=-50", VIDEO[-50:])):
+        for header, expected_bytes in (
+            ("bytes=0-99", VIDEO[:100]),
+            ("Bytes=0-99", VIDEO[:100]),
+            ("bytes=100-", VIDEO[100:]),
+            ("bytes=-50", VIDEO[-50:]),
+        ):
             part = await self.req("GET", f"/lessons/{lid}/video", b, expected=206, name=f"Range {header}", headers={"Range": header})
             self.check(
                 f"Range body {header}", part.content == expected_bytes and part.headers.get("content-range", "").endswith(f"/{len(VIDEO)}")
