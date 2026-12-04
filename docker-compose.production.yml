@@ -1,0 +1,28 @@
+# Combine with docker-compose.yml on your own server after configuring .env.
+services:
+  api:
+    restart: unless-stopped
+  web:
+    restart: unless-stopped
+  db:
+    restart: unless-stopped
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      PUBLIC_APP_HOST: ${PUBLIC_APP_HOST:?Set application domain}
+      PUBLIC_API_HOST: ${PUBLIC_API_HOST:?Set API domain}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      web:
+        condition: service_healthy
+volumes:
+  caddy_data:
+  caddy_config:
