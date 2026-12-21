@@ -352,6 +352,21 @@ class Checks:
             )
         progress = (await self.req("PUT", f"/lessons/{lid}/progress", a, expected=200, json={"completed": False})).json()
         self.check("Progress uncheck restores zero", progress["percent"] == 0 and progress["nextLessonId"] == lid)
+        # VID-02/03 on a disposable lesson: WebM upload, successful replacement, deletion.
+        extra = (
+            await self.req("POST", f"/courses/{cid}/lessons", admin, expected=201, name="Create disposable lesson", json=lesson)
+        ).json()["id"]
+        webm = b"\x1a\x45\xdf\xa3" + bytes(range(256))
+        for kind, content in (("webm", webm), ("mp4", VIDEO)):
+            await self.req("PUT", f"/lessons/{extra}/video", admin, expected=200, name=f"Upload {kind}", content=content)
+            stored = await self.req("GET", f"/lessons/{extra}/video", admin, expected=200, name=f"Read {kind}")
+            self.check(
+                f"Stored video is the last uploaded {kind}",
+                stored.content == content and stored.headers.get("content-type") == f"video/{kind}",
+                stored.headers.get("content-type"),
+            )
+        await self.req("DELETE", f"/lessons/{extra}", admin, expected=204, name="Admin deletes lesson")
+        await self.req("GET", f"/lessons/{extra}", admin, expected=404, name="Deleted lesson is 404")
 
     async def graphql(self):
         async def gql(query, token=None, variables=None):
@@ -571,6 +586,9 @@ class Checks:
             await self.req("DELETE", f"/enrollments/{self.b_enrollment}", self.b["token"], expected=204)
             events = await asyncio.gather(asyncio.wait_for(ws1.recv(), 2), asyncio.wait_for(ws2.recv(), 2))
             self.check("Two clients receive enrollment.deleted", all(json.loads(e)["type"] == "enrollment.deleted" for e in events))
+            await self.req(
+                "DELETE", f"/enrollments/{self.b_enrollment}", self.b["token"], expected=404, name="Repeated enrollment cancel is 404"
+            )
             await self.req("DELETE", f"/courses/{disposable}", self.admin, expected=204)
             events = await asyncio.gather(asyncio.wait_for(ws1.recv(), 2), asyncio.wait_for(ws2.recv(), 2))
             self.check(
