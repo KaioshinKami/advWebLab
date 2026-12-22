@@ -35,7 +35,7 @@ class Course(Base):
     description: Mapped[str]
     credits: Mapped[int]
     level: Mapped[str]
-    is_elective: Mapped[bool] = mapped_column(server_default=text("false"))
+    is_elective: Mapped[bool] = mapped_column(server_default=text("false"), index=True)
     likes: Mapped[int] = mapped_column(server_default=text("0"), index=True)
 
 
