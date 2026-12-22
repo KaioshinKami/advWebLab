@@ -31,9 +31,13 @@ class Settings(BaseSettings):
     admin_email: str = ""
     admin_password: str = ""
     ai_mode: Literal["mock", "live"] = "mock"
+    ai_provider: Literal["openai", "anthropic"] = "openai"
+    anthropic_api_key: str = ""
+    anthropic_model: str = "claude-haiku-5-5"
     openai_api_key: str = ""
     openai_model: str = "gpt-4.1-mini"
     openai_embedding_model: str = "text-embedding-3-small"
+    embedding_provider: Literal["auto", "local", "openai"] = "auto"
     embedding_dimensions: int = Field(default=256, ge=64, le=3072)
     search_min_score: float = Field(default=0.10, ge=0, le=1)
     video_dir: Path = Path("/data/videos")

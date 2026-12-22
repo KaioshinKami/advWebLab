@@ -16,6 +16,8 @@ class AIRegressionTests(unittest.TestCase):
     def setUp(self):
         for field, value in (
             ("ai_mode", "live"),
+            ("ai_provider", "openai"),
+            ("embedding_provider", "auto"),
             ("openai_api_key", "unit-test-placeholder"),
             ("embedding_dimensions", 128),
         ):
@@ -58,7 +60,10 @@ class AIRegressionTests(unittest.TestCase):
             ai.Answer(answer="Catalog answer", sources=[self.course.id, "invented-course", self.course.id])
         )
         with patch.object(ai, "sdk", return_value=client), patch.object(ai, "search", return_value=[self.hit]):
-            self.assertEqual(ai.ask(self.db, "Python"), {"answer": "Catalog answer", "sources": [self.hit]})
+            self.assertEqual(
+                ai.ask(self.db, "Python"),
+                {"answer": "Catalog answer", "sources": [self.hit], **ai.response_info()},
+            )
         client.responses.parse.assert_called_once()
 
     def test_rag_all_invented_sources_are_removed(self):

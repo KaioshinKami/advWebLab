@@ -139,3 +139,62 @@ class RecommendIn(CamelModel):
 
 class AskIn(CamelModel):
     question: str = Field(min_length=3, max_length=500)
+
+
+class HealthOut(CamelModel):
+    status: Literal["ok"]
+
+
+class CourseStatOut(CamelModel):
+    course_id: str
+    enrolled: int
+
+
+class TicketOut(CamelModel):
+    ticket: str
+    expires_in: int
+
+
+class FavoriteOut(CamelModel):
+    course_id: str
+    favorite: bool
+
+
+class ReviewOut(CamelModel):
+    id: int
+    rating: int
+    comment: str
+    hidden: bool
+
+
+class ReviewListItem(ReviewOut):
+    created_at: datetime
+
+
+class SimilarOut(CamelModel):
+    course_id: str
+    score: float
+
+
+class SearchHit(SimilarOut):
+    title: str
+
+
+class RecommendationOut(CamelModel):
+    course_id: str
+    reason: str
+
+
+class AIInfo(CamelModel):
+    mode: Literal["mock", "live"]
+    provider: str
+    model: str
+
+
+class RecommendOut(AIInfo):
+    recommendations: list[RecommendationOut]
+
+
+class AskOut(AIInfo):
+    answer: str
+    sources: list[SearchHit]
