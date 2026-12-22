@@ -48,7 +48,7 @@ export default function AuthForm({
             className="field"
             type="email"
             name="email"
-            autoComplete="username"
+            autoComplete="email"
             required
             defaultValue={state.email}
           />

@@ -7,6 +7,7 @@ import {
   type Lesson,
   type Progress,
 } from "@/lib/types";
+import CourseActions from "@/components/CourseActions";
 import LessonPlayer from "@/components/LessonPlayer";
 type Props = { params: Promise<{ id: string; lessonId: string }> };
 export default async function LessonPage({ params }: Props) {
@@ -18,18 +19,28 @@ export default async function LessonPage({ params }: Props) {
     lesson = await api<Lesson>(`/lessons/${lessonId}`, true);
   } catch (error) {
     if (error instanceof APIError && error.status === 404) notFound();
-    if (error instanceof APIError && error.status === 403)
+    if (error instanceof APIError && error.status === 403) {
+      // 403 относится к курсу урока: для чужого курса в URL запись предлагать нельзя.
+      const own = await api<Lesson[]>(`/courses/${id}/lessons`, true).catch(
+        (e) => {
+          if (e instanceof APIError && e.status === 404) return [];
+          throw e;
+        },
+      );
+      if (!own.some((l) => l.id === Number(lessonId))) notFound();
       return (
         <section className="panel">
           <h1>Нужна запись на курс</h1>
           <p className="muted mt-4">
             Запишитесь на курс, чтобы посмотреть этот урок.
           </p>
-          <Link className="button mt-5" href={`/courses/${id}`}>
-            Перейти к записи
+          <CourseActions courseId={id} user={user} enrollmentId={null} />
+          <Link className="link mt-5 inline-block" href={`/courses/${id}`}>
+            ← Программа курса
           </Link>
         </section>
       );
+    }
     throw error;
   }
   if (lesson.courseId !== id) notFound();
