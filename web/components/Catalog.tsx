@@ -88,6 +88,17 @@ export default function Catalog({
         <button className="button self-end" disabled={pending}>
           {pending ? "Загрузка…" : "Применить"}
         </button>
+        <button
+          type="button"
+          className="button secondary self-end"
+          disabled={pending}
+          onClick={() => {
+            filters.current?.reset();
+            void load(1);
+          }}
+        >
+          Сбросить
+        </button>
       </form>
       {error && (
         <p role="alert" className="bad mb-5">
