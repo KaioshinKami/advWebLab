@@ -4,6 +4,15 @@ import { useState } from "react";
 import { request, RequestError } from "@/lib/client";
 import FieldError from "@/components/FieldError";
 type Hit = { courseId: string; title: string; score: number };
+type AIInfo = {
+  mode: "mock" | "live";
+  provider: "mock" | "openai" | "anthropic";
+  model: string;
+};
+function modeLabel(info: AIInfo) {
+  if (info.mode === "mock") return "Демонстрационный (mock)";
+  return `${info.provider === "anthropic" ? "Claude" : "OpenAI"} (live) · ${info.model}`;
+}
 export default function Assistant() {
   const [pending, setPending] = useState(""),
     [error, setError] = useState(""),
@@ -11,10 +20,10 @@ export default function Assistant() {
     [recommendations, setRecommendations] = useState<
       { courseId: string; reason: string }[] | null
     >(null),
-    [answer, setAnswer] = useState<{ answer: string; sources: Hit[] } | null>(
-      null,
-    ),
-    [mode, setMode] = useState("");
+    [answer, setAnswer] = useState<
+      (AIInfo & { answer: string; sources: Hit[] }) | null
+    >(null),
+    [recommendationInfo, setRecommendationInfo] = useState<AIInfo | null>(null);
   const [problem, setProblem] = useState<{
     kind: string;
     error: RequestError;
@@ -30,12 +39,13 @@ export default function Assistant() {
           await request<Hit[]>(`search?q=${encodeURIComponent(value)}&limit=5`),
         );
       if (kind === "recommend") {
-        const result = await request<{
-          recommendations: { courseId: string; reason: string }[];
-          mode: string;
-        }>("ai/recommend", "POST", { interests: value });
+        const result = await request<
+          AIInfo & {
+            recommendations: { courseId: string; reason: string }[];
+          }
+        >("ai/recommend", "POST", { interests: value });
         setRecommendations(result.recommendations);
-        setMode(result.mode);
+        setRecommendationInfo(result);
       }
       if (kind === "ask")
         setAnswer(await request("ai/ask", "POST", { question: value }));
@@ -116,10 +126,11 @@ export default function Assistant() {
           )}
           {kind === "recommend" && recommendations && (
             <div className="mt-5">
-              <p className="muted text-sm">
-                Режим:{" "}
-                {mode === "mock" ? "Демонстрационный (mock)" : "OpenAI (live)"}
-              </p>
+              {recommendationInfo && (
+                <p className="muted text-sm">
+                  Режим: {modeLabel(recommendationInfo)}
+                </p>
+              )}
               {recommendations.length ? (
                 recommendations.map((r) => (
                   <article key={r.courseId} className="mt-4">
@@ -136,7 +147,8 @@ export default function Assistant() {
           )}
           {kind === "ask" && answer && (
             <div className="mt-5">
-              <p className="whitespace-pre-wrap">{answer.answer}</p>
+              <p className="muted text-sm">Режим: {modeLabel(answer)}</p>
+              <p className="mt-3 whitespace-pre-wrap">{answer.answer}</p>
               {answer.sources.length > 0 && (
                 <>
                   <h3 className="mt-4 font-semibold">Источники</h3>

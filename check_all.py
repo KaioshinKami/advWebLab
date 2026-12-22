@@ -487,8 +487,13 @@ class Checks:
         self.check("Mock recommendations repeatable and mode marked", rec1 == rec2 and rec1["mode"] == "mock")
         answer = (await self.req("POST", "/ai/ask", token, expected=200, json={"question": "Python backend"})).json()
         self.check("RAG returns catalog sources <=4", bool(answer["answer"]) and 0 < len(answer["sources"]) <= 4)
+        self.check("Mock RAG identifies its actual provider", answer.get("mode") == "mock" and answer.get("provider") == "mock")
         empty = (await self.req("POST", "/ai/ask", token, expected=200, json={"question": "zzzzzzzzunmatchedzzzzzzzz"})).json()
-        self.check("RAG no match exact response", empty == {"answer": "В каталоге нет подходящих курсов", "sources": []}, empty)
+        self.check(
+            "RAG no match exact answer and empty sources",
+            empty.get("answer") == "В каталоге нет подходящих курсов" and empty.get("sources") == [],
+            empty,
+        )
         for index in range(11):
             method, path, payload = (
                 ("GET", "/search?q=Python", {})

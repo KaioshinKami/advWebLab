@@ -1,6 +1,6 @@
 # Команда и реальная история работы
 
-Состав предоставлен владельцем проекта: Alibi Kamidolla, Karimov Gani, Abildos Yeldos, Sugiralieva Alfyia. Репозиторий: https://github.com/KaioshinKami/advWebLab. В проверенной истории main сейчас один GitHub-contributor — KaioshinKami; связь остальных имён с GitHub-аккаунтами ещё не установлена.
+Состав предоставлен владельцем проекта: Alibi Kamidolla, Karimov Gani, Abildos Yeldos, Sugiralieva Alfyia. Репозиторий: https://github.com/KaioshinKami/advWebLab. На 22 декабря 2026 в main влиты четыре PR: [#1](https://github.com/KaioshinKami/advWebLab/pull/1) от KaioshinKami (одобрено GaniKrmv), [#2](https://github.com/KaioshinKami/advWebLab/pull/2) от GaniKrmv, [#3](https://github.com/KaioshinKami/advWebLab/pull/3) от alfikk и [#5](https://github.com/KaioshinKami/advWebLab/pull/5) от yabildos (одобрены KaioshinKami). Связь имён с GitHub-аккаунтами нужно подтвердить внутри команды.
 
 Ниже предложено распределение для подготовки защиты. Его нужно подтвердить внутри команды и заменить ссылками на реальные личные изменения; это не утверждение о уже выполненном вкладе.
 
