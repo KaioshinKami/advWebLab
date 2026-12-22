@@ -35,6 +35,9 @@ export default function LessonPlayer({
         controls
         preload="metadata"
         src={`/api/catalog/lessons/${id}/video`}
+        onEnded={() => {
+          if (canComplete && !done && !pending) toggle();
+        }}
         onError={() =>
           setError(
             "Не удалось загрузить видео. Проверьте доступ и попробуйте обновить страницу.",
